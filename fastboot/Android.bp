@@ -14,9 +14,9 @@
 // limitations under the License.
 
 cc_binary {
-    name: "android.hardware.fastboot-service.xiaomi_mithorium_recovery",
-    init_rc: ["android.hardware.fastboot-service.xiaomi_mithorium_recovery.rc"],
-    vintf_fragments: ["android.hardware.fastboot-service.xiaomi_mithorium.xml"],
+    name: "android.hardware.fastboot-service.xiaomi_msm8937_recovery",
+    init_rc: ["android.hardware.fastboot-service.xiaomi_msm8937_recovery.rc"],
+    vintf_fragments: ["android.hardware.fastboot-service.xiaomi_msm8937.xml"],
     recovery: true,
     srcs: [
         "Fastboot.cpp",

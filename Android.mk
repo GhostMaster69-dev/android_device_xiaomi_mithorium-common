@@ -6,7 +6,7 @@
 
 LOCAL_PATH := $(call my-dir)
 
-ifeq ($(TARGET_USES_XIAOMI_MITHORIUM_COMMON_TREE),true)
+ifneq ($(filter land prada santoni ugg,$(TARGET_DEVICE)),)
 
 include $(call all-makefiles-under,$(LOCAL_PATH))
 
@@ -25,13 +25,5 @@ $(FIRMWARE_MOUNT_POINT):
 $(DSP_MOUNT_POINT):
 	@echo "Creating $(DSP_MOUNT_POINT)"
 	@mkdir -p $(TARGET_OUT_VENDOR)/dsp
-
-include $(CLEAR_VARS)
-LOCAL_MODULE := mithorium_product_packages
-LOCAL_MODULE_CLASS := FAKE
-LOCAL_MODULE_TAGS := optional
-LOCAL_MODULE_PATH := $(TARGET_OUT_FAKE)
-LOCAL_REQUIRED_MODULES := $(MITHORIUM_PRODUCT_PACKAGES)
-include $(BUILD_PHONY_PACKAGE)
 
 endif

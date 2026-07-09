@@ -4,8 +4,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-TARGET_USES_XIAOMI_MITHORIUM_COMMON_TREE := true
-
 # Userspace Reboot
 $(call inherit-product, $(SRC_TARGET_DIR)/product/userspace_reboot.mk)
 
@@ -16,36 +14,13 @@ $(call inherit-product, hardware/qcom-caf/common/common.mk)
 TARGET_BOOTANIMATION_HALF_RES := true
 
 # DebugFS
-ifeq ($(TARGET_KERNEL_VERSION),4.19)
-PRODUCT_SET_DEBUGFS_RESTRICTIONS ?= true
-endif
-
-# Kernel
-TARGET_KERNEL_VERSION ?= 4.9
+PRODUCT_SET_DEBUGFS_RESTRICTIONS := true
 
 # Platform
-TARGET_BOARD_PLATFORM ?= msm8937
-
-ifeq ($(TARGET_BOARD_PLATFORM),msm8937)
-PRODUCT_VENDOR_PROPERTIES += \
-    vendor.usb.controller=msm_hsusb
-else ifeq ($(TARGET_BOARD_PLATFORM),msm8953)
-MITHORIUM_PRODUCT_PACKAGES += \
-    vendor_lib_hw_sound_trigger.primary.msm8953.so_symlink
-
-PRODUCT_VENDOR_PROPERTIES += \
-    ro.hardware.activity_recognition=msm8937 \
-    ro.hardware.sound_trigger=msm8937 \
-    vendor.opengles.version=196610 \
-    vendor.usb.controller=7000000.dwc3
-endif
+TARGET_BOARD_PLATFORM = msm8937
 
 # UFFD GC
-ifeq ($(TARGET_KERNEL_VERSION),4.19)
 PRODUCT_ENABLE_UFFD_GC := true
-else
-OVERRIDE_ENABLE_UFFD_GC := false
-endif
 
 # Permissions
 PRODUCT_COPY_FILES += \
@@ -98,29 +73,27 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.telephony.ims.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.ims.xml
 endif
 
-ifeq ($(TARGET_IS_TABLET),true)
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.software.freeform_window_management.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.freeform_window_management.xml \
     frameworks/native/data/etc/android.software.picture_in_picture.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.picture_in_picture.xml
-endif
 
 # Audio
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.audio@7.0-impl \
     android.hardware.audio.effect@7.0-impl \
     android.hardware.audio.service \
     android.hardware.bluetooth.audio-impl
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     audio.bluetooth.default \
     audio.r_submix.default \
     audio.usb.default
 
 ifneq ($(TARGET_DISABLE_AUDIO),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     audio.primary.$(TARGET_BOARD_PLATFORM)
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     libaudiopreprocessing \
     libaudioroute \
     libaacwrapper \
@@ -131,7 +104,7 @@ MITHORIUM_PRODUCT_PACKAGES += \
     libvolumelistener \
     libtinycompress
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     liba2dpoffload \
     libbatterylistener \
     libcirrusspkrprot \
@@ -154,26 +127,14 @@ PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usb_audio_policy_configuration.xml
 
 # Bluetooth
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.bluetooth@1.0.vendor \
     vendor.qti.hardware.btconfigstore@1.0.vendor \
     vendor.qti.hardware.btconfigstore@2.0.vendor
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     vendor.qti.hardware.bluetooth_audio@2.1.vendor
 
-ifeq ($(TARGET_IS_TABLET),true)
-# Set the Bluetooth Class of Device
-# Service Field: 0x5A -> 90
-#    Bit 17: Networking
-#    Bit 19: Capturing
-#    Bit 20: Object Transfer
-#    Bit 22: Telephony
-# MAJOR_CLASS: 0x01 -> 1 (Computer)
-# MINOR_CLASS: 0x10 -> 16 (Handheld PC/PDA clamshell)
-PRODUCT_VENDOR_PROPERTIES += \
-    bluetooth.device.class_of_device=90,1,16
-else
 # Set the Bluetooth Class of Device
 # Service Field: 0x5A -> 90
 #    Bit 17: Networking
@@ -184,52 +145,49 @@ else
 # MINOR_CLASS: 0x0C -> 12 (Smart Phone)
 PRODUCT_VENDOR_PROPERTIES += \
     bluetooth.device.class_of_device=90,2,12
-endif
 
 # Camera
 ifneq ($(TARGET_USES_DEVICE_SPECIFIC_CAMERA_PROVIDER),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.frameworks.sensorservice@1.0.vendor \
     android.hardware.camera.provider-service_32.lineage
 endif
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     vendor.qti.hardware.camera.device@1.0.vendor
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     libstdc++_vendor
 
 # Charger
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     charger_led \
     charger_led_recovery
 
 # Configstore
-ifeq ($(TARGET_KERNEL_VERSION),4.19)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     disable_configstore
-endif
 
 # Consumer IR
 ifneq ($(TARGET_HAS_NO_CONSUMERIR),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.ir-service.example
 endif
 
 # Device-specific Settings
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     XiaomiParts
 
 # Display
 ifeq ($(TARGET_USES_Q_DISPLAY_STACK),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.graphics.allocator@2.0-impl \
     android.hardware.graphics.allocator@2.0-service \
     android.hardware.graphics.mapper@2.0-impl-2.1
 PRODUCT_VENDOR_PROPERTIES += \
     ro.hardware.vulkan=$(TARGET_BOARD_PLATFORM)
 else
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.allocator-service \
     vendor.qti.hardware.display.mapper@2.0.vendor \
     vendor.qti.hardware.display.mapper@3.0.vendor \
@@ -242,27 +200,27 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.hardware.vulkan=adreno
 endif
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     gralloc.$(TARGET_BOARD_PLATFORM)
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.frameworks.displayservice@1.0.vendor
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.graphics.composer@2.1-service \
     hwcomposer.$(TARGET_BOARD_PLATFORM)
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     vendor.qti.hardware.memtrack-service
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     libdisplayconfig \
     libqdMetaData \
     libtinyxml \
     vendor.display.config@1.11.vendor \
     vendor.display.config@2.0.vendor
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     libEGL_adreno_libEGL_adreno_symlink32 \
     libGLESv2_adreno_libGLESv2_adreno_symlink32 \
     libq3dtools_adreno_libq3dtools_adreno_symlink32 \
@@ -271,21 +229,21 @@ MITHORIUM_PRODUCT_PACKAGES += \
     libq3dtools_adreno_libq3dtools_adreno_symlink64
 
 # DRM
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.drm-service.clearkey \
     android.hardware.drm@1.4.vendor
 
 # Dumpstate
-MITHORIUM_PRODUCT_PACKAGES += \
-    android.hardware.dumpstate-service.mithorium
+PRODUCT_PACKAGES += \
+    android.hardware.dumpstate-service.msm8937
 
 # Fastbootd
-MITHORIUM_PRODUCT_PACKAGES += \
-    android.hardware.fastboot-service.xiaomi_mithorium_recovery \
+PRODUCT_PACKAGES += \
+    android.hardware.fastboot-service.xiaomi_msm8937_recovery \
     fastbootd
 
 # FM
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     FMRadio \
     libfmjni
 
@@ -294,7 +252,7 @@ $(call soong_config_set,libfmjni,vendor,qcom)
 
 # Gatekeeper HAL
 ifneq ($(TARGET_USES_DEVICE_SPECIFIC_GATEKEEPER),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.gatekeeper@1.0-impl \
     android.hardware.gatekeeper@1.0-service \
     android.hardware.gatekeeper@1.0.vendor
@@ -303,24 +261,24 @@ endif
 # GPS / Location
 include $(LOCAL_PATH)/gps/gps_vendor_product.mk
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.gnss@2.1.vendor
 
 # Health
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.health-service.qti \
     android.hardware.health-service.qti_recovery
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     vendor.lineage.health-service.default
 
 # HIDL
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hidl.base@1.0 \
     android.hidl.base@1.0.vendor \
     android.hidl.manager@1.0
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     libhidltransport \
     libhidltransport.vendor \
     libhwbinder \
@@ -328,7 +286,7 @@ MITHORIUM_PRODUCT_PACKAGES += \
 
 # IMS
 ifneq ($(TARGET_HAS_NO_RADIO),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.camera.device@3.3 \
     android.hardware.camera.device@3.4 \
     android.hardware.camera.device@3.5 \
@@ -345,7 +303,7 @@ PRODUCT_COPY_FILES += \
 
 # IPACM
 ifneq ($(TARGET_HAS_NO_RADIO),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     ipacm \
     IPACM_cfg.xml
 endif
@@ -355,57 +313,42 @@ PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 
 # Keymaster HAL
 ifneq ($(TARGET_USES_DEVICE_SPECIFIC_KEYMASTER),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.keymaster@3.0-impl \
     android.hardware.keymaster@3.0-service \
     android.hardware.keymaster@3.0.vendor
 endif
 
 # Lights
-MITHORIUM_PRODUCT_PACKAGES += \
-    android.hardware.lights-service.xiaomi_mithorium
+PRODUCT_PACKAGES += \
+    android.hardware.lights-service.xiaomi_msm8937
 
 # LiveDisplay
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     vendor.lineage.livedisplay-service.sdm
 
 $(call soong_config_set,livedisplay_sdm,enable_dm,false)
 
 # Media
-ifeq ($(TARGET_BOARD_PLATFORM),msm8953)
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/media/msm8953/media_profiles_8953.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/media_profiles.xml \
-    $(LOCAL_PATH)/media/msm8953/media_profiles_8953.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_vendor.xml \
-    $(LOCAL_PATH)/media/msm8953/media_codecs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs.xml \
-    $(LOCAL_PATH)/media/msm8953/media_codecs_vendor.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_vendor.xml \
-    $(LOCAL_PATH)/media/msm8953/media_codecs_8953.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_8953.xml \
-    $(LOCAL_PATH)/media/msm8953/media_codecs_performance_8953.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance.xml \
-    $(LOCAL_PATH)/media/msm8953/media_codecs_performance_8953.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance_8953.xml \
-    $(LOCAL_PATH)/media/msm8953/media_profiles_8953_v1.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/media_profiles_8953_v1.xml \
-    $(LOCAL_PATH)/media/msm8953/media_profiles_8953_v1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_8953_v1.xml \
-    $(LOCAL_PATH)/media/msm8953/media_codecs_8953_v1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_vendor_v1.xml \
-    $(LOCAL_PATH)/media/msm8953/media_codecs_performance_8953_v1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance_v1.xml
-else
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/media/msm8937/media_profiles_8937.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/media_profiles.xml \
-    $(LOCAL_PATH)/media/msm8937/media_profiles_8937.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_vendor.xml \
-    $(LOCAL_PATH)/media/msm8937/media_profiles_8956.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/media_profiles_8956.xml \
-    $(LOCAL_PATH)/media/msm8937/media_profiles_8956.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_8956.xml \
-    $(LOCAL_PATH)/media/msm8937/media_codecs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs.xml \
-    $(LOCAL_PATH)/media/msm8937/media_codecs_vendor.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_vendor.xml \
-    $(LOCAL_PATH)/media/msm8937/media_codecs_8937_v1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_8937_v1.xml \
-    $(LOCAL_PATH)/media/msm8937/media_codecs_8956.xml::$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_8956.xml \
-    $(LOCAL_PATH)/media/msm8937/media_codecs_performance_8937.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance.xml \
-    $(LOCAL_PATH)/media/msm8937/media_codecs_performance_8937.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance_vendor.xml
-endif
+    $(LOCAL_PATH)/media/media_profiles.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/media_profiles.xml \
+    $(LOCAL_PATH)/media/media_profiles.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_vendor.xml \
+    $(LOCAL_PATH)/media/media_profiles.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles.xml \
+    $(LOCAL_PATH)/media/media_profiles_8956.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/media_profiles_8956.xml \
+    $(LOCAL_PATH)/media/media_profiles_8956.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_8956.xml \
+    $(LOCAL_PATH)/media/media_codecs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs.xml \
+    $(LOCAL_PATH)/media/media_codecs_vendor.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_vendor.xml \
+    $(LOCAL_PATH)/media/media_codecs_8937_v1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_8937_v1.xml \
+    $(LOCAL_PATH)/media/media_codecs_8956.xml::$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_8956.xml \
+    $(LOCAL_PATH)/media/media_codecs_performance_8937.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance.xml \
+    $(LOCAL_PATH)/media/media_codecs_performance_8937.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance_vendor.xml
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/media/media_profiles.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_c2.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_c2_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_audio.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_c2_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_video.xml
 
-MITHORIUM_PRODUCT_PACKAGES += libavservices_minijail.vendor
+PRODUCT_PACKAGES += libavservices_minijail.vendor
 
 # MSM IRQ Balancer
 PRODUCT_COPY_FILES += \
@@ -413,7 +356,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/msm_irqbalance_little_big.conf:$(TARGET_COPY_OUT_VENDOR)/etc/msm_irqbalance_little_big.conf
 
 # OMX
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     libc2dcolorconvert \
     libmm-omxcore \
     libOmxAacEnc \
@@ -428,7 +371,7 @@ MITHORIUM_PRODUCT_PACKAGES += \
 
 # Network
 ifneq ($(TARGET_HAS_NO_RADIO),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.system.net.netd@1.1.vendor
 endif
 
@@ -440,25 +383,20 @@ DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay-noradio
 else
 DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay-radio
 endif
-ifeq ($(TARGET_IS_TABLET),true)
-DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay-tablet
-endif
 
 PRODUCT_ENFORCE_RRO_TARGETS := *
 PRODUCT_ENFORCE_RRO_EXCLUDED_OVERLAYS += $(LOCAL_PATH)/overlay-radio/packages/apps/CarrierConfig
 
-ifeq ($(TARGET_KERNEL_VERSION),4.19)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     NcmTetheringOverlay
-endif
 
 # Perf
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     vendor.qti.hardware.perf@2.2 \
     vendor.qti.hardware.perf@2.2.vendor
 
 # Power
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.power@1.2.vendor \
     android.hardware.power-service-qti
 
@@ -471,7 +409,7 @@ PRODUCT_COPY_FILES += \
 $(call soong_config_set,qtipower,interaction_boost,true)
 
 # QMI
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     libjson \
     libnetutils.vendor:64 \
     libsqlite.vendor:64 \
@@ -484,7 +422,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/sec_config:$(TARGET_COPY_OUT_VENDOR)/etc/sec_config
 
 # Ramdisk
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     init.qcom.rc \
     init.qcom.usb.rc \
     init.recovery.qcom.rc \
@@ -493,7 +431,7 @@ MITHORIUM_PRODUCT_PACKAGES += \
     init.xiaomi.rc \
     ueventd.qcom.rc
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     init.class_main.sh \
     init.dump_early_dmesg.sh \
     init.qcom.early_boot.sh \
@@ -503,19 +441,15 @@ MITHORIUM_PRODUCT_PACKAGES += \
     init.qcom.usb.sh \
     init.qti.qseecomd.sh
 
-ifneq ($(MITHORIUM_BUILDING_SSI),true)
 PRODUCT_PACKAGES += \
     fstab.qcom
-endif
 
-ifeq ($(TARGET_KERNEL_VERSION),4.19)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     init.qti.dcvs.sh
-endif
 
 # RIL
 ifneq ($(TARGET_HAS_NO_RADIO),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.radio@1.4.vendor \
     android.hardware.radio@1.5.vendor \
     android.hardware.radio.config@1.2.vendor \
@@ -525,7 +459,7 @@ MITHORIUM_PRODUCT_PACKAGES += \
     android.hardware.secure_element@1.2.vendor \
     librmnetctl
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.radio-service.compat \
     android.hardware.radio.c_shim@1.0 \
     android.hardware.radio.c_shim@1.1 \
@@ -533,7 +467,7 @@ MITHORIUM_PRODUCT_PACKAGES += \
     android.hardware.radio.config@1.1-service.wrapper
 endif
 
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     libxml2
 
 # Screen density
@@ -541,7 +475,7 @@ PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG ?= xhdpi
 
 # Sensors
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.sensors@1.0-impl \
     android.hardware.sensors@1.0-service \
     libpower.vendor:64 \
@@ -559,13 +493,13 @@ PRODUCT_SOONG_NAMESPACES += \
 
 # Subsystem state notifier
 ifneq ($(TARGET_HAS_NO_RADIO),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     subsystem_state_notifier
 endif
 
 # Telephony
 ifneq ($(TARGET_HAS_NO_RADIO),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     ims-ext-common \
     ims_ext_common.xml \
     qti-telephony-hidl-wrapper \
@@ -580,19 +514,19 @@ endif
 
 # Thermal
 ifneq ($(TARGET_DISABLE_QTI_THERMAL_HAL),true)
-MITHORIUM_PRODUCT_PACKAGES += \
-    android.hardware.thermal@2.0-service.qti.xiaomi_mithorium
+PRODUCT_PACKAGES += \
+    android.hardware.thermal@2.0-service.qti.xiaomi_msm8937
 endif
 
 # USB
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     usb_compositions.conf \
     android.hardware.usb@1.3-service.basic \
     android.hardware.usb.gadget-service.qti
 
 # Vibrator
 ifneq ($(TARGET_USES_DEVICE_SPECIFIC_VIBRATOR),true)
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     vendor.qti.hardware.vibrator.service
 endif
 
@@ -605,7 +539,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/telephony_system-ext_privapp-permissions-qti.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/telephony_system-ext_privapp-permissions-qti.xml
 
 # Wifi
-MITHORIUM_PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += \
     android.hardware.wifi-service \
     libcld80211 \
     libwifi-hal-ctrl \
@@ -616,10 +550,6 @@ MITHORIUM_PRODUCT_PACKAGES += \
     WifiOverlay \
     wpa_supplicant \
     wpa_supplicant.conf
-
-ifeq ($(TARGET_BOARD_PLATFORM),msm8953)
-MITHORIUM_PRODUCT_PACKAGES += WifiOverlay_5GHz
-endif
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/wifi/p2p_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/p2p_supplicant_overlay.conf \
@@ -634,12 +564,6 @@ PRODUCT_COPY_FILES += \
 $(call soong_config_set_bool,wcnss_service,uses_qcom_wcnss_qmi,true)
 $(call soong_config_set,wcnss_service,wcnss_qmi_include_dir,$(LOCAL_PATH)/wifi/include)
 
-# Build MITHORIUM_PRODUCT_PACKAGES
-PRODUCT_PACKAGES += $(MITHORIUM_PRODUCT_PACKAGES)
-
-# Inherit MiThorium HALs
-$(call inherit-product-if-exists, hardware/mithorium/mithorium_qcom_hals.mk)
-
 # Wifi firmware symlinks
 ifneq ($(TARGET_EXCLUDE_DEFAULT_WIFI_FIRMWARE_SYMLINKS),true)
 PRODUCT_PACKAGES += \
@@ -650,19 +574,11 @@ PRODUCT_PACKAGES += \
 endif
 
 # Inherit the proprietary files
-ifeq ($(TARGET_KERNEL_VERSION),4.9)
-$(call inherit-product, vendor/xiaomi/mithorium-common/mithorium-common-vendor.mk)
-else ifeq ($(TARGET_KERNEL_VERSION),4.19)
-$(call inherit-product, vendor/xiaomi/mithorium-common-4.19/mithorium-common-4.19-vendor.mk)
-endif
+$(call inherit-product, vendor/xiaomi/msm8937-common/msm8937-common-vendor.mk)
+$(call inherit-product, vendor/xiaomi/graphics/common-graphics-vendor.mk)
 
-$(call inherit-product, vendor/xiaomi/mithorium-common-graphics/mithorium-common-graphics-vendor.mk)
+# hals
+$(call inherit-product-if-exists, hardware/mithorium/mithorium_qcom_hals.mk)
 
 # Extra
 EXTRA_DEVICE_BRACKET := low-end
-
-# Lindroid
-ifeq ($(MITHORIUM_INTEGRATE_LINDROID),true)
-EXTRA_LITE := true
-$(call inherit-product, vendor/lindroid/lindroid.mk)
-endif

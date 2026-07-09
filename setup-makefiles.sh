@@ -29,10 +29,6 @@ while [ "${#}" -gt 0 ]; do
         --only-target )
                 ONLY_TARGET=true
                 ;;
-        --kernel-4.19 )
-                KERNEL_4_19=true
-                SETUP_MAKEFILES_ARGS+=" ${1}"
-                ;;
     esac
     shift
 done
@@ -41,41 +37,27 @@ if [ -z "${DEVICE_PARENT}" ]; then
     DEVICE_PARENT="."
 fi
 
-if [ "${KERNEL_4_19}" == "true" ]; then
-    DEVICE_COMMON="mithorium-common-4.19"
-fi
+DEVICE_COMMON="msm8937-common"
+VENDOR="xiaomi"
 
 if [ -z "$ONLY_TARGET" ]; then
     # Initialize the helper for common
     setup_vendor "${DEVICE_COMMON}" "${VENDOR}" "${ANDROID_ROOT}" true
 
     # Warning headers and guards
-    write_headers "MiThoriumSSI Mi8937 Mi439_4_19 Tiare oxygen uter vince onc"
+    write_headers "land prada santoni ugg"
 
     # The standard common blobs
     write_makefiles "${MY_DIR}/proprietary-files/misc.txt" true
 
-    if [ "${KERNEL_4_19}" != "true" ]; then
-        # Kernel 4.9
-        write_makefiles "${MY_DIR}/proprietary-files/4.9/qcom-system.txt" true
-        write_makefiles "${MY_DIR}/proprietary-files/4.9/qcom-vendor.txt" true
-        write_makefiles "${MY_DIR}/proprietary-files/4.9/qcom-vendor-multilib-module.txt" true
+    write_makefiles "${MY_DIR}/proprietary-files/qcom-system.txt" true
+    write_makefiles "${MY_DIR}/proprietary-files/qcom-vendor.txt" true
+    write_makefiles "${MY_DIR}/proprietary-files/qcom-vendor-multilib-module.txt" true
 
-        printf '\n%s\n' 'ifneq ($(TARGET_HAS_NO_RADIO),true)' >> "$PRODUCTMK"
-        write_makefiles "${MY_DIR}/proprietary-files/4.9/qcom-system-radio.txt" true
-        write_makefiles "${MY_DIR}/proprietary-files/4.9/qcom-vendor-radio.txt" true
-        printf '%s\n' 'endif' >> "$PRODUCTMK"
-    else
-        # Kernel 4.19
-        write_makefiles "${MY_DIR}/proprietary-files/4.19/qcom-system.txt" true
-        write_makefiles "${MY_DIR}/proprietary-files/4.19/qcom-vendor.txt" true
-        write_makefiles "${MY_DIR}/proprietary-files/4.19/qcom-vendor-multilib-module.txt" true
-
-        printf '\n%s\n' 'ifneq ($(TARGET_HAS_NO_RADIO),true)' >> "$PRODUCTMK"
-        write_makefiles "${MY_DIR}/proprietary-files/4.19/qcom-system-radio.txt" true
-        write_makefiles "${MY_DIR}/proprietary-files/4.19/qcom-vendor-radio.txt" true
-        printf '%s\n' 'endif' >> "$PRODUCTMK"
-    fi
+    printf '\n%s\n' 'ifneq ($(TARGET_HAS_NO_RADIO),true)' >> "$PRODUCTMK"
+    write_makefiles "${MY_DIR}/proprietary-files/qcom-system-radio.txt" true
+    write_makefiles "${MY_DIR}/proprietary-files/qcom-vendor-radio.txt" true
+    printf '%s\n' 'endif' >> "$PRODUCTMK"
 
     # Finish
     write_footers

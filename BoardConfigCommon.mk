@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-COMMON_PATH := device/xiaomi/mithorium-common
+COMMON_PATH := device/xiaomi/msm8937-common
 
 # A/B
 AB_OTA_UPDATER := false
@@ -31,73 +31,50 @@ BOARD_KERNEL_BASE := 0x80000000
 BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom msm_rtb.filter=0x237 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 androidboot.bootdevice=7824900.sdhci loop.max_part=7
 BOARD_KERNEL_CMDLINE += androidboot.init_fatal_reboot_target=recovery printk.devkmsg=on
 BOARD_KERNEL_CMDLINE += console=ttyMSM0,115200,n8 androidboot.console=ttyMSM0
-ifeq ($(TARGET_BOARD_PLATFORM),msm8937)
-    ifeq ($(TARGET_KERNEL_VERSION),4.9)
-        BOARD_KERNEL_CMDLINE += earlycon=msm_serial_dm,0x78b0000
-    else ifeq ($(TARGET_KERNEL_VERSION),4.19)
-        BOARD_KERNEL_CMDLINE += earlycon=msm_hsl_uart,0x78b0000
-    endif
-else ifeq ($(TARGET_BOARD_PLATFORM),msm8953)
-    ifeq ($(TARGET_KERNEL_VERSION),4.9)
-        BOARD_KERNEL_CMDLINE += earlycon=msm_serial_dm,0x78af000
-    else ifeq ($(TARGET_KERNEL_VERSION),4.19)
-        BOARD_KERNEL_CMDLINE += earlycon=msm_hsl_uart,0x78af000
-    endif
-endif
-ifeq ($(MITHORIUM_INTEGRATE_LINDROID),true)
-    BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
-endif
+BOARD_KERNEL_CMDLINE += earlycon=msm_hsl_uart,0x78b0000
+
 BOARD_KERNEL_IMAGE_NAME := Image.gz-dtb
 BOARD_KERNEL_PAGESIZE :=  2048
 BOARD_MKBOOTIMG_ARGS := --ramdisk_offset 0x01000000 --tags_offset 0x00000100
 TARGET_KERNEL_ADDITIONAL_FLAGS := LLVM=1
 
-# Kernel - Mi-Thorium
-ifeq ($(TARGET_USES_MITHORIUM_KERNEL),true)
-TARGET_KERNEL_SOURCE := kernel/xiaomi/mithorium-$(TARGET_KERNEL_VERSION)/kernel
+TARGET_KERNEL_VERSION := 4.19
+TARGET_KERNEL_SOURCE := kernel/xiaomi/msm8937
 
 TARGET_KERNEL_CONFIG := \
-    vendor/$(TARGET_BOARD_PLATFORM)-perf_defconfig \
+    vendor/msm8937-perf_defconfig \
+    vendor/msm8937-legacy.config \
     vendor/common.config \
     vendor/feature/android-12.config \
     vendor/feature/compat-vdso.config \
     vendor/feature/erofs.config \
     vendor/feature/exfat.config \
     vendor/feature/kprobes.config \
-    vendor/feature/lmkd.config
+    vendor/feature/lmkd.config\
+    vendor/feature/wireguard.config \
+    vendor/xiaomi/common.config \
+    vendor/xiaomi/msm8937/mi8937.config
+
+ifeq ($(MI8937_CAM_USE_LATEST_CAMERA_STACK),true)
+    TARGET_KERNEL_CONFIG += vendor/xiaomi/msm8937/optional/latest-camera-stack.config
+endif
 
 TARGET_KERNEL_RECOVERY_CONFIG := \
-    vendor/$(TARGET_BOARD_PLATFORM)-perf_defconfig \
+    vendor/msm8937-perf_defconfig \
+    vendor/msm8937-legacy.config \
     vendor/common.config \
     vendor/feature/compat-vdso.config \
     vendor/feature/erofs.config \
     vendor/feature/exfat.config \
     vendor/feature/ntfs.config \
     vendor/feature/no-camera-stack.config \
-    vendor/feature/no-wlan-driver.config
+    vendor/feature/no-wlan-driver.config \
+    vendor/xiaomi/common.config \
+    vendor/xiaomi/msm8937/mi8937.config
 
 ifeq ($(PRODUCT_SET_DEBUGFS_RESTRICTIONS),true)
 TARGET_KERNEL_CONFIG += \
     vendor/debugfs.config
-endif
-
-ifeq ($(TARGET_KERNEL_VERSION),4.9)
-TARGET_KERNEL_CONFIG += \
-    vendor/feature/uclamp.config
-else ifeq ($(TARGET_KERNEL_VERSION),4.19)
-TARGET_KERNEL_CONFIG += \
-    vendor/feature/wireguard.config
-endif
-
-ifneq ($(shell grep CONFIG_KSU_STATIC_HOOKS $(TARGET_KERNEL_SOURCE)/techpack/KernelSU/kernel/ksu.c),)
-TARGET_KERNEL_CONFIG += \
-    vendor/feature/ksu_static_hooks.config
-endif
-endif
-
-ifeq ($(MITHORIUM_INTEGRATE_LINDROID),true)
-TARGET_KERNEL_CONFIG += \
-    vendor/feature/lindroid.config
 endif
 
 # Audio
@@ -138,6 +115,7 @@ TARGET_NO_BOOTLOADER := true
 BOARD_QTI_CAMERA_32BIT_ONLY := true
 TARGET_SUPPORT_HAL1 := false
 TARGET_TS_MAKEUP := true
+USES_DEVICE_XIAOMI_MI8937 := true
 
 # Display
 TARGET_USES_GRALLOC1 := true
@@ -157,13 +135,6 @@ LOC_HIDL_VERSION := 4.1
 # Filesystem
 TARGET_FS_CONFIG_GEN := $(COMMON_PATH)/config.fs
 
-# Filesystem - EROFS
-ifeq ($(TARGET_USES_MITHORIUM_KERNEL),true)
-ifeq ($(TARGET_KERNEL_VERSION),4.9)
-BOARD_EROFS_USE_LEGACY_COMPRESSION := true
-endif # TARGET_KERNEL_VERSION
-endif # TARGET_USES_MITHORIUM_KERNEL
-
 # GRF/VF
 BOARD_SHIPPING_API_LEVEL := 30
 
@@ -172,7 +143,6 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     $(COMMON_PATH)/framework_compatibility_matrix.xml
 DEVICE_FRAMEWORK_MANIFEST_FILE := $(COMMON_PATH)/framework_manifest.xml
 DEVICE_MANIFEST_FILE := $(COMMON_PATH)/manifest.xml
-DEVICE_MANIFEST_FILE += $(COMMON_PATH)/manifest_k$(TARGET_KERNEL_VERSION).xml
 ifneq ($(TARGET_HAS_NO_RADIO),true)
 DEVICE_MANIFEST_FILE += $(COMMON_PATH)/configs/manifest/radio.xml
 endif
@@ -188,7 +158,7 @@ endif
 DEVICE_MATRIX_FILE := $(COMMON_PATH)/compatibility_matrix.xml
 
 # Init
-$(call soong_config_set,libinit,vendor_init_lib,//$(COMMON_PATH):init_xiaomi_mithorium)
+$(call soong_config_set,libinit,vendor_init_lib,//$(COMMON_PATH):init_xiaomi_msm8937)
 
 # Partitions
 TARGET_COPY_OUT_VENDOR := vendor
@@ -201,19 +171,12 @@ BOARD_ROOT_EXTRA_SYMLINKS := \
 
 # Platform
 BOARD_USES_QCOM_HARDWARE := true
-ifneq ($(USE_MITHORIUM_QCOM_HALS),true)
-TARGET_ENFORCES_QSSI := true
-endif
 
 # Properties
 TARGET_ODM_PROP += $(COMMON_PATH)/odm.prop
 TARGET_SYSTEM_PROP += $(COMMON_PATH)/system.prop
 TARGET_SYSTEM_EXT_PROP += $(COMMON_PATH)/system_ext.prop
 TARGET_VENDOR_PROP += $(COMMON_PATH)/vendor.prop
-
-ifeq ($(TARGET_KERNEL_VERSION),4.19)
-TARGET_VENDOR_PROP += $(COMMON_PATH)/vendor_k4.19.prop
-endif
 
 ifneq ($(TARGET_HAS_NO_RADIO),true)
 TARGET_SYSTEM_PROP += $(COMMON_PATH)/system_radio.prop
@@ -258,11 +221,7 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
 
 # Wi-Fi firmware symlinks
 TARGET_FIRMWARE_WLAN_MAC_BIN_SYMLINK_TARGET ?= /mnt/vendor/persist/wlan_mac.bin
-$(call soong_config_set,MITHORIUM_FIRMWARE_WLAN_MAC_BIN,SYMLINK_TARGET,$(TARGET_FIRMWARE_WLAN_MAC_BIN_SYMLINK_TARGET))
+$(call soong_config_set,MSM8937_FIRMWARE_WLAN_MAC_BIN,SYMLINK_TARGET,$(TARGET_FIRMWARE_WLAN_MAC_BIN_SYMLINK_TARGET))
 
 # Inherit from the proprietary version
-ifeq ($(TARGET_KERNEL_VERSION),4.9)
-include vendor/xiaomi/mithorium-common/BoardConfigVendor.mk
-else ifeq ($(TARGET_KERNEL_VERSION),4.19)
-include vendor/xiaomi/mithorium-common-4.19/BoardConfigVendor.mk
-endif
+include vendor/xiaomi/msm8937-common/BoardConfigVendor.mk

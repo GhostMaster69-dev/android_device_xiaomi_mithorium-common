@@ -16,7 +16,7 @@
 
 #pragma once
 
-#define LOG_TAG "lights-xiaomi_mithorium"
+#define LOG_TAG "lights-xiaomi_msm8937"
 
 #include <aidl/android/hardware/light/BnLights.h>
 

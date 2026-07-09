@@ -26,7 +26,6 @@ CLEAN_VENDOR=true
 
 ONLY_COMMON=
 ONLY_TARGET=
-KERNEL_4_19=
 KANG=
 SECTION=
 
@@ -40,10 +39,6 @@ while [ "${#}" -gt 0 ]; do
                 ;;
         --only-target )
                 ONLY_TARGET=true
-                SETUP_MAKEFILES_ARGS+=" ${1}"
-                ;;
-        --kernel-4.19 )
-                KERNEL_4_19=true
                 SETUP_MAKEFILES_ARGS+=" ${1}"
                 ;;
         -n | --no-cleanup )
@@ -71,9 +66,7 @@ if [ -z "${DEVICE_PARENT}" ]; then
     DEVICE_PARENT="."
 fi
 
-if [ "${KERNEL_4_19}" == "true" ]; then
-    DEVICE_COMMON="mithorium-common-4.19"
-fi
+DEVICE_COMMON="msm8937-common"
 
 function blob_fixup() {
     case "${1}" in
@@ -110,23 +103,12 @@ if [ -z "${ONLY_TARGET}" ]; then
 
     extract "${MY_DIR}/proprietary-files/misc.txt" "${SRC}" "${KANG}" --section "${SECTION}"
 
-    if [ "${KERNEL_4_19}" != "true" ]; then
-        # Kernel 4.9
-        extract "${MY_DIR}/proprietary-files/4.9/qcom-system.txt" "${SRC}" "${KANG}" --section "${SECTION}"
-        extract "${MY_DIR}/proprietary-files/4.9/qcom-vendor.txt" "${SRC}" "${KANG}" --section "${SECTION}"
-        extract "${MY_DIR}/proprietary-files/4.9/qcom-vendor-multilib-module.txt" "${SRC}" "${KANG}" --section "${SECTION}"
+    extract "${MY_DIR}/proprietary-files/qcom-system.txt" "${SRC}" "${KANG}" --section "${SECTION}"
+    extract "${MY_DIR}/proprietary-files/qcom-vendor.txt" "${SRC}" "${KANG}" --section "${SECTION}"
+    extract "${MY_DIR}/proprietary-files/qcom-vendor-multilib-module.txt" "${SRC}" "${KANG}" --section "${SECTION}"
 
-        extract "${MY_DIR}/proprietary-files/4.9/qcom-system-radio.txt" "${SRC}" "${KANG}" --section "${SECTION}"
-        extract "${MY_DIR}/proprietary-files/4.9/qcom-vendor-radio.txt" "${SRC}" "${KANG}" --section "${SECTION}"
-    else
-        # Kernel 4.19
-        extract "${MY_DIR}/proprietary-files/4.19/qcom-system.txt" "${SRC}" "${KANG}" --section "${SECTION}"
-        extract "${MY_DIR}/proprietary-files/4.19/qcom-vendor.txt" "${SRC}" "${KANG}" --section "${SECTION}"
-        extract "${MY_DIR}/proprietary-files/4.19/qcom-vendor-multilib-module.txt" "${SRC}" "${KANG}" --section "${SECTION}"
-
-        extract "${MY_DIR}/proprietary-files/4.19/qcom-system-radio.txt" "${SRC}" "${KANG}" --section "${SECTION}"
-        extract "${MY_DIR}/proprietary-files/4.19/qcom-vendor-radio.txt" "${SRC}" "${KANG}" --section "${SECTION}"
-    fi
+    extract "${MY_DIR}/proprietary-files/qcom-system-radio.txt" "${SRC}" "${KANG}" --section "${SECTION}"
+    extract "${MY_DIR}/proprietary-files/qcom-vendor-radio.txt" "${SRC}" "${KANG}" --section "${SECTION}"
 fi
 
 if [ -z "${ONLY_COMMON}" ] && [ -s "${MY_DIR}/../${DEVICE_PARENT}/${DEVICE}/proprietary-files.txt" ]; then
